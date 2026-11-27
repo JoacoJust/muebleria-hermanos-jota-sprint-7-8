@@ -235,7 +235,7 @@ El repositorio incluye `render.yaml` (API) y `client/vercel.json` (rutas SPA). L
 
 1. Creá un clúster gratuito M0 si está disponible en tu región y un usuario de base de datos exclusivo para esta app.
 2. En **Network Access**, agregá `0.0.0.0/0` para que Render (IP dinámica) pueda conectar. Esta regla permite intentos desde cualquier IP: usá una contraseña fuerte y única.
-3. En **Database → Connect → Drivers**, copiá la URI de Node. Reemplazá usuario/contraseña y agregá `/muebleria-jota` antes de los parámetros. No compartas esta URI.
+3. En **Database → Connect → Drivers**, copiá la URI de Node. Reemplazá usuario/contraseña y agregá `/hermanos-jota` antes de los parámetros. No compartas esta URI.
 
 ### Subir el código a GitHub
 
@@ -252,16 +252,16 @@ Revisá que el workflow de **Actions** termine correctamente antes de desplegar.
 1. Creá/iniciá sesión en Render y conectá GitHub.
 2. Elegí **New → Blueprint**, seleccioná este repositorio y la rama `main`.
 3. Render leerá `render.yaml`. Cuando solicite valores, completá `MONGODB_URI` con Atlas y `CLIENT_URL` temporalmente con `https://example.com`. Dejá que Render genere `JWT_SECRET`.
-4. El Blueprint define `Root Directory: backend`, `npm install`, `npm start`, `NODE_ENV=production`, `JWT_EXPIRES_IN=7d` y health check `/api/health`.
-5. Copiá el dominio asignado, por ejemplo `https://TU-API.onrender.com`; comprobá que `https://TU-API.onrender.com/api/health` responda con `status: ok`.
+4. El Blueprint define `Root Directory: backend`, `npm install --ignore-scripts` (evita el `prepare` de husky del monorepo), `npm start`, `NODE_ENV=production`, `JWT_EXPIRES_IN=7d` y health check `/api/health`.
+5. El dominio de esta entrega es `https://hermanos-jota-api-v3mx.onrender.com`; comprobá que `/api/health` responda con `status: ok`.
 
 ### Vercel (frontend)
 
 1. Creá/iniciá sesión en Vercel, elegí **Add New → Project** e importá el mismo repositorio y rama.
 2. Seleccioná **Root Directory: `client`** y mantené Create React App. El comando es `npm run build` y la carpeta de salida `build`.
-3. Agregá `REACT_APP_API_URL=https://TU-API.onrender.com` (dominio real de Render, sin `/api` ni barra final) y desplegá.
-4. Copiá el dominio de Vercel. En Render, cambiá `CLIENT_URL` por ese origen exacto, sin barra final, guardá y volvé a desplegar la API.
-5. `client/vercel.json` permite recargar directamente `/perfil` y `/mis-pedidos`.
+3. Agregá `REACT_APP_API_URL=https://hermanos-jota-api-v3mx.onrender.com` (sin `/api` ni barra final) y desplegá.
+4. El dominio de Vercel es `https://muebleria-hermanos-jota-sprint-7-8-gamma.vercel.app`. En Render, cargá ese origen exacto en `CLIENT_URL`, sin barra final, guardá y volvé a desplegar la API.
+5. `client/vercel.json` usa `npm install --ignore-scripts` por el `prepare` de husky del monorepo, y permite recargar directamente `/perfil` y `/mis-pedidos`.
 
 ### Datos iniciales y verificación
 
@@ -272,7 +272,7 @@ Al arrancar, la API carga en MongoDB los 12 productos existentes solo si la cole
 - [ ] Finalizar compra crea el pedido del usuario; no confía en precios del navegador.
 - [ ] El carrito se vacía y el pedido aparece en Mis pedidos.
 - [ ] Recargar una ruta SPA no produce 404 ni errores de CORS.
-- [ ] Completar los enlaces de frontend y API con los dominios finales.
+- [x] Completar los enlaces de frontend y API con los dominios finales.
 
 Render gratuito puede suspender servicios inactivos; la primera solicitud al volver puede tardar. Esta versión registra pedidos pendientes y **no procesa pagos**.
 
