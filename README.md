@@ -20,13 +20,10 @@ La aplicación consta de dos servicios independientes que se comunican a través
 
 ## Equipo de Desarrollo
 
-| Integrante         | GitHub                                                   |
-| ------------------ | -------------------------------------------------------- |
-| Joaquín Just       | [@JoacoJust](https://github.com/JoacoJust)               |
-| Ruiz Diaz Agostina | [@ruizdiazagostina](https://github.com/ruizdiazagostina) |
-| Marcos Ford        | [@MarcosFord5](https://github.com/MarcosFord5)           |
-| Rocio Lazo         | [@Rociolazo](https://github.com/Rociolazo)               |
-| Leandro Avalos     | [@Leandro-Gast](https://github.com/Leandro-Gast)         |
+| Integrante   | GitHub                                         |
+| ------------ | ---------------------------------------------- |
+| Joaquín Just | [@JoacoJust](https://github.com/JoacoJust)     |
+| Marcos Ford  | [@MarcosFord5](https://github.com/MarcosFord5) |
 
 ## Stack Tecnológico
 
