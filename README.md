@@ -260,7 +260,7 @@ Revisá que el workflow de **Actions** termine correctamente antes de desplegar.
 1. Creá/iniciá sesión en Vercel, elegí **Add New → Project** e importá el mismo repositorio y rama.
 2. Seleccioná **Root Directory: `client`** y mantené Create React App. El comando es `npm run build` y la carpeta de salida `build`.
 3. Agregá `REACT_APP_API_URL=https://hermanos-jota-api-v3mx.onrender.com` (sin `/api` ni barra final) y desplegá.
-4. El dominio de Vercel es `https://muebleria-hermanos-jota-sprint-7-8-gamma.vercel.app`. En Render, cargá ese origen exacto en `CLIENT_URL`, sin barra final, guardá y volvé a desplegar la API.
+4. El dominio de Vercel es `https://muebleria-hermanos-jota-sprint-7-8-gamma.vercel.app`. En Render → Environment, cargá ese origen exacto (sin barra final) en `CLIENT_URL` o en `CLIENT_ORIGIN`: el backend acepta ambos. Si un sync del Blueprint vuelve a escribir `CLIENT_URL`, `CLIENT_ORIGIN` no se sobrescribe. Guardá y volvé a desplegar la API.
 5. `client/vercel.json` usa `npm install --ignore-scripts` por el `prepare` de husky del monorepo, y permite recargar directamente `/perfil` y `/mis-pedidos`.
 
 ### Datos iniciales y verificación
