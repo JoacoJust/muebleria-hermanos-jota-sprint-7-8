@@ -47,3 +47,10 @@ export function fetchAdminUsuarios(params, options) {
 export function fetchAdminVentas(params, options) {
   return apiRequest(withQuery("/api/admin/ventas", params), options);
 }
+
+export function updateAdminVentaEstado(id, estado) {
+  return apiRequest(`/api/admin/ventas/${id}/estado`, {
+    method: "PATCH",
+    body: { estado },
+  });
+}

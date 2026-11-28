@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { fetchAdminVentas } from "../../services/adminApi";
+import { flushSync } from "react-dom";
+import { fetchAdminVentas, updateAdminVentaEstado } from "../../services/adminApi";
 import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorMessage } from "../../components/ui/ErrorMessage";
@@ -8,6 +9,13 @@ import { formatCurrency } from "../../utils/format";
 
 const LIMIT = 20;
 const ESTADOS = ["pendiente", "pagado", "enviado", "entregado", "cancelado"];
+const TRANSICIONES = {
+  pendiente: ["pagado", "cancelado"],
+  pagado: ["enviado", "cancelado"],
+  enviado: ["entregado"],
+  entregado: [],
+  cancelado: [],
+};
 
 function nombreUsuario(usuario) {
   if (!usuario) {
@@ -26,6 +34,9 @@ export function AdminVentasPage() {
   const [estado, setEstado] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [cambiandoId, setCambiandoId] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,12 +80,59 @@ export function AdminVentasPage() {
     setEstado(event.target.value);
   }
 
+  async function handleCambiarEstado(venta, estadoNuevo) {
+    if (cambiandoId === venta.id) {
+      return;
+    }
+
+    const opciones = TRANSICIONES[venta.estado] || [];
+    if (!estadoNuevo || !opciones.includes(estadoNuevo)) {
+      return;
+    }
+
+    setCambiandoId(venta.id);
+    setNotice("");
+    setActionError("");
+
+    try {
+      await updateAdminVentaEstado(venta.id, estadoNuevo);
+      flushSync(() => {
+        setVentas((previas) =>
+          previas.map((item) => (item.id === venta.id ? { ...item, estado: estadoNuevo } : item)),
+        );
+        setNotice(`Estado de la venta actualizado a ${estadoNuevo}.`);
+        setCambiandoId(null);
+      });
+    } catch (requestError) {
+      setActionError(requestError.message || "No se pudo actualizar el estado de la venta.");
+    } finally {
+      setCambiandoId(null);
+    }
+  }
+
   return (
     <section>
       <p className="text-sm font-medium uppercase tracking-[0.08em] text-brand-siena">
         Administración
       </p>
       <h1 className="mt-2 font-display text-3xl uppercase tracking-[0.1em]">Ventas</h1>
+
+      {notice ? (
+        <p
+          role="status"
+          className="mt-4 rounded border border-brand-borde bg-white px-3 py-2 text-sm"
+        >
+          {notice}
+        </p>
+      ) : null}
+      {actionError ? (
+        <p
+          role="alert"
+          className="mt-4 rounded border border-brand-rosa bg-white px-3 py-2 text-sm text-brand-rosa"
+        >
+          {actionError}
+        </p>
+      ) : null}
 
       <div className="mt-8 max-w-xs">
         <label htmlFor="filtro-estado" className="block text-sm font-medium">
@@ -148,7 +206,30 @@ export function AdminVentasPage() {
                   <td className="px-4 py-3">{formatCurrency(venta.subtotal)}</td>
                   <td className="px-4 py-3">{formatCurrency(venta.envio)}</td>
                   <td className="px-4 py-3">{formatCurrency(venta.total)}</td>
-                  <td className="px-4 py-3 capitalize">{venta.estado}</td>
+                  <td className="px-4 py-3">
+                    <span className="capitalize">{venta.estado}</span>
+                    {(TRANSICIONES[venta.estado] || []).length > 0 ? (
+                      <div className="mt-2">
+                        <select
+                          aria-label={`Cambiar estado de la venta ${venta.id}`}
+                          value=""
+                          disabled={cambiandoId === venta.id}
+                          onChange={(event) => handleCambiarEstado(venta, event.target.value)}
+                          className="rounded-md border border-brand-borde bg-white px-2 py-1 text-sm"
+                        >
+                          <option value="">Seleccionar estado...</option>
+                          {(TRANSICIONES[venta.estado] || []).map((opcion) => (
+                            <option key={opcion} value={opcion}>
+                              {opcion}
+                            </option>
+                          ))}
+                        </select>
+                        {cambiandoId === venta.id ? (
+                          <span className="ml-2 text-xs text-brand-muted">Guardando...</span>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </td>
                   <td className="px-4 py-3">
                     {new Date(venta.createdAt).toLocaleDateString("es-AR")}
                   </td>
