@@ -11,6 +11,7 @@ const Product = require("../models/Product");
 const Order = require("../models/Order");
 
 const testEmail = `sprint8-${process.pid}@example.com`;
+const escalationEmail = `sprint8-role-${process.pid}@example.com`;
 const testProductId = 999999;
 const describeWithMongo = process.env.TEST_MONGODB_URI ? describe : describe.skip;
 
@@ -22,6 +23,7 @@ describeWithMongo("Sprint 8: autenticación y pedidos", () => {
   beforeAll(async () => {
     await mongoose.connect(process.env.TEST_MONGODB_URI);
     await User.deleteOne({ email: testEmail });
+    await User.deleteOne({ email: escalationEmail });
     await Product.deleteOne({ id: testProductId });
     await Product.create({
       id: testProductId,
@@ -50,6 +52,7 @@ describeWithMongo("Sprint 8: autenticación y pedidos", () => {
       await Order.deleteMany({ user: userId });
       await User.deleteOne({ _id: userId });
     }
+    await User.deleteOne({ email: escalationEmail });
     await Product.deleteOne({ id: testProductId });
     await mongoose.disconnect();
   });
@@ -66,6 +69,7 @@ describeWithMongo("Sprint 8: autenticación y pedidos", () => {
     expect(registerResponse.body.data.user).toMatchObject({
       nombre: "Cliente de prueba",
       email: testEmail,
+      role: "cliente",
     });
     expect(registerResponse.body.data.user.password).toBeUndefined();
     userId = registerResponse.body.data.user.id;
@@ -73,6 +77,7 @@ describeWithMongo("Sprint 8: autenticación y pedidos", () => {
     const storedUser = await User.findById(userId).select("+password");
     expect(storedUser.password).not.toBe("clave-segura-123");
     expect(storedUser.password).toMatch(/^\$2[aby]\$/);
+    expect(storedUser.role).toBe("cliente");
 
     const invalidLogin = await request(apiServer)
       .post("/api/auth/login")
@@ -85,13 +90,20 @@ describeWithMongo("Sprint 8: autenticación y pedidos", () => {
       .send({ email: testEmail, password: "clave-segura-123" });
     expect(loginResponse.status).toBe(200);
     token = loginResponse.body.data.token;
+    expect(loginResponse.body.data.user).toMatchObject({
+      email: testEmail,
+      role: "cliente",
+    });
     expect(loginResponse.body.data.user.password).toBeUndefined();
 
     const meResponse = await request(apiServer)
       .get("/api/auth/me")
       .set("Authorization", `Bearer ${token}`);
     expect(meResponse.status).toBe(200);
-    expect(meResponse.body.data.user.email).toBe(testEmail);
+    expect(meResponse.body.data.user).toMatchObject({
+      email: testEmail,
+      role: "cliente",
+    });
 
     const orderResponse = await request(apiServer)
       .post("/api/orders")
@@ -110,6 +122,24 @@ describeWithMongo("Sprint 8: autenticación y pedidos", () => {
     expect(ordersResponse.status).toBe(200);
     expect(ordersResponse.body.count).toBe(1);
     expect(ordersResponse.body.data[0].total).toBe(21000);
+  });
+
+  test("ignora el role enviado desde el registro público", async () => {
+    const registerResponse = await request(apiServer).post("/api/auth/register").send({
+      nombre: "Intento de administrador",
+      email: escalationEmail,
+      password: "clave-segura-123",
+      role: "admin",
+    });
+
+    expect(registerResponse.status).toBe(201);
+    expect(registerResponse.body.data.user).toMatchObject({
+      email: escalationEmail,
+      role: "cliente",
+    });
+
+    const storedUser = await User.findOne({ email: escalationEmail });
+    expect(storedUser.role).toBe("cliente");
   });
 
   test("rechaza cantidades inválidas y pedidos sin autorización", async () => {

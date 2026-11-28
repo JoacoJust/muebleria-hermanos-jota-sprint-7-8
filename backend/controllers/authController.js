@@ -3,7 +3,7 @@ const env = require("../config/env");
 const User = require("../models/User");
 
 function toPublicUser(user) {
-  return { id: user._id.toString(), nombre: user.nombre, email: user.email };
+  return { id: user._id.toString(), nombre: user.nombre, email: user.email, role: user.role };
 }
 
 function createToken(user) {
@@ -37,6 +37,7 @@ async function register(req, res, next) {
       throw error;
     }
 
+    // El registro público no toma el rol del body: siempre crea clientes.
     const user = await User.create({ nombre: nombre.trim(), email, password });
     res
       .status(201)
