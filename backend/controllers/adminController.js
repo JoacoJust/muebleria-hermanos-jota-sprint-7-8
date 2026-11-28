@@ -6,6 +6,13 @@ const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 const INGRESOS_ESTADOS = ["pagado", "enviado", "entregado"];
 const ESTADOS_VALIDOS = Order.schema.path("estado").enumValues;
+const TRANSICIONES_PERMITIDAS = {
+  pendiente: ["pagado", "cancelado"],
+  pagado: ["enviado", "cancelado"],
+  enviado: ["entregado"],
+  entregado: [],
+  cancelado: [],
+};
 
 function invalidInput(message) {
   const error = new Error(message);
@@ -61,6 +68,41 @@ function parseEstado(value) {
     throw invalidInput("Estado no válido");
   }
   return value;
+}
+
+function notFound(message) {
+  const error = new Error(message);
+  error.status = 404;
+  return error;
+}
+
+function parseOrderId(value) {
+  if (typeof value !== "string" || !/^[a-fA-F0-9]{24}$/.test(value)) {
+    throw invalidInput("El id del pedido no es válido");
+  }
+  return value;
+}
+
+function parseEstadoBody(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw invalidInput("Cuerpo inválido");
+  }
+
+  const extras = Object.keys(body).filter((key) => key !== "estado");
+  if (extras.length > 0) {
+    throw invalidInput(`Campos no permitidos: ${extras.join(", ")}`);
+  }
+  if (body.estado === undefined) {
+    throw invalidInput("Falta el campo estado");
+  }
+  return parseEstado(body.estado);
+}
+
+function validarTransicion(estadoActual, estadoNuevo) {
+  const permitidas = TRANSICIONES_PERMITIDAS[estadoActual] || [];
+  if (!permitidas.includes(estadoNuevo)) {
+    throw invalidInput(`No se puede cambiar el estado de ${estadoActual} a ${estadoNuevo}`);
+  }
 }
 
 function toAdminVenta(venta) {
@@ -192,4 +234,25 @@ async function listVentas(req, res, next) {
   }
 }
 
-module.exports = { getResumen, listUsuarios, listVentas };
+async function updateEstadoVenta(req, res, next) {
+  try {
+    const id = parseOrderId(req.params.id);
+    const estado = parseEstadoBody(req.body);
+
+    const venta = await Order.findById(id).populate("user", "nombre email role");
+    if (!venta) {
+      throw notFound("Pedido no encontrado");
+    }
+
+    validarTransicion(venta.estado, estado);
+
+    venta.estado = estado;
+    await venta.save();
+
+    res.status(200).json({ success: true, data: toAdminVenta(venta) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { getResumen, listUsuarios, listVentas, updateEstadoVenta };

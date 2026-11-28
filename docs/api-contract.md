@@ -269,3 +269,51 @@ Query opcional: `estado` (`pendiente`, `pagado`, `enviado`, `entregado`, `cancel
   "pagination": { "page": 1, "limit": 20, "total": 1 }
 }
 ```
+
+### `PATCH /api/admin/ventas/:id/estado`
+
+Protegida con `protect` + `requireAdmin`. `:id` es el `_id` de MongoDB del pedido (ObjectId de 24 caracteres hexadecimales).
+
+**Body** (sólo se acepta este campo)
+
+```json
+{
+  "estado": "pagado"
+}
+```
+
+Estados válidos: `pendiente`, `pagado`, `enviado`, `entregado`, `cancelado`.
+
+**Transiciones permitidas**
+
+| Estado actual | Estados destino        |
+| ------------- | ---------------------- |
+| `pendiente`   | `pagado`, `cancelado`  |
+| `pagado`      | `enviado`, `cancelado` |
+| `enviado`     | `entregado`            |
+| `entregado`   | ninguno                |
+| `cancelado`   | ninguno                |
+
+No se permiten retrocesos (`enviado → pendiente`, `cancelado → pagado`, etc.) ni pasar de `entregado` o `cancelado` a otro estado. Cualquier transición no listada responde `400`.
+
+**Respuesta 200**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "...",
+    "usuario": { "id": "...", "nombre": "Ana", "email": "ana@example.com", "role": "cliente" },
+    "items": [],
+    "subtotal": 16000,
+    "envio": 5000,
+    "total": 21000,
+    "estado": "pagado",
+    "createdAt": "..."
+  }
+}
+```
+
+**Errores**: `400` (estado ausente/inválido, campo extra o transición no permitida), `401` (sin token), `403` (rol distinto de admin), `404` (pedido inexistente).
+
+El resumen ya contabiliza `pagado`, `enviado` y `entregado` en `pedidosConfirmados` e `ingresosTotales`, por lo que un cambio `pendiente → pagado` se refleja automáticamente allí.

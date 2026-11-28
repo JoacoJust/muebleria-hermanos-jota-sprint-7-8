@@ -1,5 +1,10 @@
 const express = require("express");
-const { getResumen, listUsuarios, listVentas } = require("../controllers/adminController");
+const {
+  getResumen,
+  listUsuarios,
+  listVentas,
+  updateEstadoVenta,
+} = require("../controllers/adminController");
 const {
   createProducto,
   deactivateProducto,
@@ -22,5 +27,6 @@ adminRoutes.put("/productos/:id", editProducto);
 adminRoutes.patch("/productos/:id/stock", updateStock);
 adminRoutes.delete("/productos/:id", deactivateProducto);
 adminRoutes.get("/ventas", listVentas);
+adminRoutes.patch("/ventas/:id/estado", updateEstadoVenta);
 
 module.exports = adminRoutes;
