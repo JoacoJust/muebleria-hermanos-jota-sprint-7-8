@@ -163,3 +163,84 @@ Protegida por JWT. Devuelve `{ "success": true, "count": n, "data": [...] }`, so
 ## `POST /api/contacto`
 
 El formulario sigue simulando el envío; el endpoint de contacto no forma parte de Sprint 8.
+
+---
+
+## Administración
+
+Todas las rutas `/api/admin/...` requieren `Authorization: Bearer <token>` y `role: "admin"`. Sin token: 401. Con un usuario `cliente`: 403.
+
+Los listados devuelven `count` (ítems de la página) y `pagination: { page, limit, total }`. Parámetros: `page` (default 1), `limit` (default 20, máximo 100).
+
+### `GET /api/admin/resumen`
+
+**Respuesta 200**
+
+```json
+{
+  "success": true,
+  "data": {
+    "totalUsuarios": 12,
+    "totalProductos": 12,
+    "totalPedidos": 5,
+    "pedidosPendientes": 1,
+    "pedidosConfirmados": 3,
+    "ingresosTotales": 63000
+  }
+}
+```
+
+`pedidosConfirmados` e `ingresosTotales` incluyen los estados `pagado`, `enviado` y `entregado`; excluyen `pendiente` y `cancelado`.
+
+### `GET /api/admin/usuarios`
+
+Query opcional: `q` (busca por nombre o email). Nunca devuelve `password`.
+
+**Respuesta 200**
+
+```json
+{
+  "success": true,
+  "count": 1,
+  "data": [
+    {
+      "id": "...",
+      "nombre": "Ana",
+      "email": "ana@example.com",
+      "role": "cliente",
+      "createdAt": "..."
+    }
+  ],
+  "pagination": { "page": 1, "limit": 20, "total": 1 }
+}
+```
+
+### `GET /api/admin/productos`
+
+Lee de MongoDB (`Product`), no del archivo estático del catálogo público. Devuelve los campos del producto más `precioFinal`, con `count` y `pagination`.
+
+### `GET /api/admin/ventas`
+
+Query opcional: `estado` (`pendiente`, `pagado`, `enviado`, `entregado`, `cancelado`).
+
+**Respuesta 200**
+
+```json
+{
+  "success": true,
+  "count": 1,
+  "data": [
+    {
+      "id": "...",
+      "usuario": { "id": "...", "nombre": "Ana", "email": "ana@example.com", "role": "cliente" },
+      "items": [],
+      "subtotal": 16000,
+      "envio": 5000,
+      "total": 21000,
+      "estado": "pagado",
+      "createdAt": "..."
+    }
+  ],
+  "pagination": { "page": 1, "limit": 20, "total": 1 }
+}
+```
