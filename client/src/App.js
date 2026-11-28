@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { useCart } from "./hooks/useCart";
 import { Layout } from "./components/layout/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AdminRoute } from "./components/AdminRoute";
+import { AdminLayout } from "./components/layout/AdminLayout";
 import { useAuth } from "./context/AuthContext";
 import { Home } from "./pages/Home";
 import { Catalog } from "./pages/Catalog";
@@ -13,6 +15,10 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { NotFound } from "./pages/NotFound";
+import { AdminResumenPage } from "./pages/admin/AdminResumenPage";
+import { AdminProductosPage } from "./pages/admin/AdminProductosPage";
+import { AdminUsuariosPage } from "./pages/admin/AdminUsuariosPage";
+import { AdminVentasPage } from "./pages/admin/AdminVentasPage";
 
 function AppContent() {
   const cart = useCart();
@@ -37,6 +43,15 @@ function AppContent() {
             <Route path="/mis-pedidos" element={<OrdersPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminResumenPage />} />
+            <Route path="resumen" element={<AdminResumenPage />} />
+            <Route path="productos" element={<AdminProductosPage />} />
+            <Route path="usuarios" element={<AdminUsuariosPage />} />
+            <Route path="ventas" element={<AdminVentasPage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
