@@ -6,6 +6,9 @@ process.env.NODE_ENV = "test";
 process.env.CLIENT_ORIGIN = "http://localhost:3000";
 
 const app = require("../app");
+const Product = require("../models/Product");
+const { productos } = require("../data/productos");
+
 let apiServer;
 
 beforeAll(async () => {
@@ -22,6 +25,25 @@ afterAll(async () => {
 });
 
 describe("API Hermanos Jota", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  function mockProductFind(results) {
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(results),
+    };
+    jest.spyOn(Product, "find").mockReturnValue(query);
+    return query;
+  }
+
+  function mockProductFindOne(result) {
+    const query = { lean: jest.fn().mockResolvedValue(result) };
+    jest.spyOn(Product, "findOne").mockReturnValue(query);
+    return query;
+  }
+
   test("GET /api/health responde ok", async () => {
     const res = await request(apiServer).get("/api/health");
     expect(res.status).toBe(200);
@@ -50,32 +72,46 @@ describe("API Hermanos Jota", () => {
     expect(res.body).toMatchObject({ success: false, status: 401 });
   });
 
-  test("GET /api/productos devuelve 12 productos con precioFinal", async () => {
+  test("GET /api/productos devuelve 12 productos desde MongoDB con precioFinal", async () => {
+    const query = mockProductFind(productos);
+
     const res = await request(apiServer).get("/api/productos");
+
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.count).toBe(12);
     expect(res.body.data).toHaveLength(12);
+    expect(Product.find).toHaveBeenCalledWith({});
+    expect(query.sort).toHaveBeenCalledWith({ id: 1 });
     const silla = res.body.data.find((item) => item.id === 1);
     expect(silla.precioFinal).toBe(22500);
     expect(silla.precio).toBe(25000);
     expect(silla.descuento).toBe(10);
   });
 
-  test("GET /api/productos/1 responde 200", async () => {
+  test("GET /api/productos/1 responde 200 desde MongoDB", async () => {
+    mockProductFindOne(productos.find((item) => item.id === 1));
+
     const res = await request(apiServer).get("/api/productos/1");
+
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.id).toBe(1);
+    expect(res.body.data.precioFinal).toBe(22500);
+    expect(Product.findOne).toHaveBeenCalledWith({ id: 1 });
   });
 
   test("GET /api/productos/9999 responde 404", async () => {
+    mockProductFindOne(null);
+
     const res = await request(apiServer).get("/api/productos/9999");
+
     expect(res.status).toBe(404);
     expect(res.body).toMatchObject({
       success: false,
       status: 404,
     });
+    expect(Product.findOne).toHaveBeenCalledWith({ id: 9999 });
   });
 
   test.each(["abc", "-1", "0", "1.5", "1e3", " "])(
@@ -87,6 +123,54 @@ describe("API Hermanos Jota", () => {
       expect(res.body.status).toBe(400);
     },
   );
+
+  test("GET /api/productos marca no disponible cuando cantidad es 0", async () => {
+    mockProductFind([
+      {
+        _id: { toString: () => "mongo-id" },
+        id: 50,
+        nombre: "Sin stock",
+        categoria: "prueba",
+        precio: 10000,
+        descuento: 0,
+        imagen: "",
+        descripcion: "",
+        detalles: {},
+        enStock: true,
+        cantidad: 0,
+      },
+    ]);
+
+    const res = await request(apiServer).get("/api/productos");
+
+    expect(res.status).toBe(200);
+    expect(res.body.data[0].enStock).toBe(false);
+    expect(res.body.data[0].cantidad).toBe(0);
+    expect(res.body.data[0]._id).toBeUndefined();
+  });
+
+  test("GET /api/productos marca disponible cuando cantidad es mayor a 0", async () => {
+    mockProductFind([
+      {
+        id: 51,
+        nombre: "Con stock",
+        categoria: "prueba",
+        precio: 10000,
+        descuento: 10,
+        imagen: "",
+        descripcion: "",
+        detalles: {},
+        enStock: false,
+        cantidad: 2,
+      },
+    ]);
+
+    const res = await request(apiServer).get("/api/productos");
+
+    expect(res.status).toBe(200);
+    expect(res.body.data[0].enStock).toBe(true);
+    expect(res.body.data[0].precioFinal).toBe(9000);
+  });
 
   test("ruta desconocida responde 404 con formato estándar", async () => {
     const res = await request(apiServer).get("/api/no-existe");

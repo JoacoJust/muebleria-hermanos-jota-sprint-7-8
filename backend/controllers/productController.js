@@ -1,4 +1,5 @@
-const { productos, conPrecioFinal } = require("../data/productos");
+const Product = require("../models/Product");
+const { toProductoPublico } = require("../utils/productFormat");
 
 function parsePositiveIntId(idParam) {
   if (!/^\d+$/.test(String(idParam))) {
@@ -17,9 +18,11 @@ function parsePositiveIntId(idParam) {
   return id;
 }
 
-function listProducts(req, res, next) {
+async function listProducts(req, res, next) {
   try {
-    const data = productos.map(conPrecioFinal);
+    const productos = await Product.find({}).sort({ id: 1 }).lean();
+    const data = productos.map(toProductoPublico);
+
     res.status(200).json({
       success: true,
       count: data.length,
@@ -30,10 +33,10 @@ function listProducts(req, res, next) {
   }
 }
 
-function getProductById(req, res, next) {
+async function getProductById(req, res, next) {
   try {
     const id = parsePositiveIntId(req.params.id);
-    const producto = productos.find((item) => item.id === id);
+    const producto = await Product.findOne({ id }).lean();
 
     if (!producto) {
       const error = new Error("Producto no encontrado");
@@ -43,7 +46,7 @@ function getProductById(req, res, next) {
 
     res.status(200).json({
       success: true,
-      data: conPrecioFinal(producto),
+      data: toProductoPublico(producto),
     });
   } catch (error) {
     next(error);

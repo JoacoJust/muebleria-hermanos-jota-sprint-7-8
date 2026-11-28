@@ -1,3 +1,5 @@
+const { calcularPrecioFinal, conPrecioFinal } = require("../utils/productFormat");
+
 const productos = [
   {
     id: 1,
@@ -228,17 +230,6 @@ const productos = [
     cantidad: 5,
   },
 ];
-
-function calcularPrecioFinal(precio, descuento) {
-  return precio - (precio * descuento) / 100;
-}
-
-function conPrecioFinal(producto) {
-  return {
-    ...producto,
-    precioFinal: calcularPrecioFinal(producto.precio, producto.descuento),
-  };
-}
 
 module.exports = {
   productos,
