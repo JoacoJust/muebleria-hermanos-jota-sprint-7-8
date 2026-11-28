@@ -217,7 +217,32 @@ Query opcional: `q` (busca por nombre o email). Nunca devuelve `password`.
 
 ### `GET /api/admin/productos`
 
-Lee de MongoDB (`Product`), no del archivo estático del catálogo público. Devuelve los campos del producto más `precioFinal`, con `count` y `pagination`.
+Lee de MongoDB (`Product`), no del archivo estático del catálogo público. Devuelve los campos del producto más `precioFinal` y `activo`, con `count` y `pagination`. Incluye también los productos desactivados.
+
+### `POST /api/admin/productos`
+
+Campos obligatorios: `id`, `nombre`, `categoria`, `precio`, `cantidad`. Opcionales: `descuento` (0-100), `imagen`, `descripcion`, `detalles`. Rechaza campos no listados e `id` duplicado.
+
+**Respuesta 200**
+
+```json
+{
+  "success": true,
+  "data": { "id": 100, "precioFinal": 9000, "enStock": true, "activo": true }
+}
+```
+
+### `PUT /api/admin/productos/:id`
+
+Edita los campos permitidos: `nombre`, `categoria`, `precio`, `descuento`, `imagen`, `descripcion`, `detalles` y `activo`. No permite cambiar `id` ni `cantidad`. Responde con el producto actualizado.
+
+### `PATCH /api/admin/productos/:id/stock`
+
+Body: `{ "cantidad": <entero >= 0> }`. Establece el stock disponible; `enStock` se deriva de `cantidad > 0`.
+
+### `DELETE /api/admin/productos/:id`
+
+Baja lógica: marca `activo: false` y conserva el documento para no romper referencias de pedidos. El catálogo público excluye esos productos (`activo !== false`). No hay borrado físico.
 
 ### `GET /api/admin/ventas`
 

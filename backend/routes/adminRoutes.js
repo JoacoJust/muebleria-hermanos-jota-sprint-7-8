@@ -1,10 +1,12 @@
 const express = require("express");
+const { getResumen, listUsuarios, listVentas } = require("../controllers/adminController");
 const {
-  getResumen,
+  createProducto,
+  deactivateProducto,
+  editProducto,
   listProductos,
-  listUsuarios,
-  listVentas,
-} = require("../controllers/adminController");
+  updateStock,
+} = require("../controllers/adminProductController");
 const { protect } = require("../middlewares/auth");
 const { requireAdmin } = require("../middlewares/requireAdmin");
 
@@ -15,6 +17,10 @@ adminRoutes.use(protect, requireAdmin);
 adminRoutes.get("/resumen", getResumen);
 adminRoutes.get("/usuarios", listUsuarios);
 adminRoutes.get("/productos", listProductos);
+adminRoutes.post("/productos", createProducto);
+adminRoutes.put("/productos/:id", editProducto);
+adminRoutes.patch("/productos/:id/stock", updateStock);
+adminRoutes.delete("/productos/:id", deactivateProducto);
 adminRoutes.get("/ventas", listVentas);
 
 module.exports = adminRoutes;

@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema(
     detalles: { type: mongoose.Schema.Types.Mixed, default: {} },
     enStock: { type: Boolean, default: true },
     cantidad: { type: Number, required: true, min: 0 },
+    activo: { type: Boolean, default: true },
   },
   { versionKey: false, timestamps: true },
 );

@@ -20,7 +20,10 @@ function parsePositiveIntId(idParam) {
 
 async function listProducts(req, res, next) {
   try {
-    const productos = await Product.find({}).sort({ id: 1 }).lean();
+    // `$ne: false` incluye los documentos viejos que aún no tienen el campo `activo`.
+    const productos = await Product.find({ activo: { $ne: false } })
+      .sort({ id: 1 })
+      .lean();
     const data = productos.map(toProductoPublico);
 
     res.status(200).json({
@@ -36,7 +39,7 @@ async function listProducts(req, res, next) {
 async function getProductById(req, res, next) {
   try {
     const id = parsePositiveIntId(req.params.id);
-    const producto = await Product.findOne({ id }).lean();
+    const producto = await Product.findOne({ id, activo: { $ne: false } }).lean();
 
     if (!producto) {
       const error = new Error("Producto no encontrado");

@@ -1,7 +1,6 @@
 const User = require("../models/User");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
-const { conPrecioFinal } = require("../data/productos");
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -163,33 +162,6 @@ async function listUsuarios(req, res, next) {
   }
 }
 
-async function listProductos(req, res, next) {
-  try {
-    const query = req.query || {};
-    const { page, limit, skip } = parsePagination(query);
-
-    const [total, productos] = await Promise.all([
-      Product.countDocuments({}),
-      Product.find({}).sort({ id: 1 }).skip(skip).limit(limit).lean(),
-    ]);
-
-    const data = productos.map((producto) => {
-      const campos = { ...producto };
-      delete campos._id;
-      return conPrecioFinal(campos);
-    });
-
-    res.status(200).json({
-      success: true,
-      count: data.length,
-      data,
-      pagination: { page, limit, total },
-    });
-  } catch (error) {
-    next(error);
-  }
-}
-
 async function listVentas(req, res, next) {
   try {
     const query = req.query || {};
@@ -220,4 +192,4 @@ async function listVentas(req, res, next) {
   }
 }
 
-module.exports = { getResumen, listUsuarios, listProductos, listVentas };
+module.exports = { getResumen, listUsuarios, listVentas };

@@ -81,7 +81,7 @@ describe("API Hermanos Jota", () => {
     expect(res.body.success).toBe(true);
     expect(res.body.count).toBe(12);
     expect(res.body.data).toHaveLength(12);
-    expect(Product.find).toHaveBeenCalledWith({});
+    expect(Product.find).toHaveBeenCalledWith({ activo: { $ne: false } });
     expect(query.sort).toHaveBeenCalledWith({ id: 1 });
     const silla = res.body.data.find((item) => item.id === 1);
     expect(silla.precioFinal).toBe(22500);
@@ -98,7 +98,7 @@ describe("API Hermanos Jota", () => {
     expect(res.body.success).toBe(true);
     expect(res.body.data.id).toBe(1);
     expect(res.body.data.precioFinal).toBe(22500);
-    expect(Product.findOne).toHaveBeenCalledWith({ id: 1 });
+    expect(Product.findOne).toHaveBeenCalledWith({ id: 1, activo: { $ne: false } });
   });
 
   test("GET /api/productos/9999 responde 404", async () => {
@@ -111,7 +111,21 @@ describe("API Hermanos Jota", () => {
       success: false,
       status: 404,
     });
-    expect(Product.findOne).toHaveBeenCalledWith({ id: 9999 });
+    expect(Product.findOne).toHaveBeenCalledWith({ id: 9999, activo: { $ne: false } });
+  });
+
+  test("GET /api/productos/:id no expone productos con activo false", async () => {
+    const desactivado = { ...productos.find((item) => item.id === 1), id: 60, activo: false };
+
+    jest.spyOn(Product, "findOne").mockImplementation((filter) => {
+      const resultado = filter.id === desactivado.id && !filter.activo ? desactivado : null;
+      return { lean: jest.fn().mockResolvedValue(resultado) };
+    });
+
+    const res = await request(apiServer).get("/api/productos/60");
+
+    expect(res.status).toBe(404);
+    expect(Product.findOne).toHaveBeenCalledWith({ id: 60, activo: { $ne: false } });
   });
 
   test.each(["abc", "-1", "0", "1.5", "1e3", " "])(
