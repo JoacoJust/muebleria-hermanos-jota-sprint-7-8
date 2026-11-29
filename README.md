@@ -20,12 +20,10 @@ La aplicación consta de dos servicios independientes que se comunican a través
 
 ## Entregables
 
-| Entregable                    | Enlace                                                          |
-| ----------------------------- | --------------------------------------------------------------- |
-| Frontend (Vercel)             | https://muebleria-hermanos-jota-sprint-7-8-gamma.vercel.app     |
-| API (Render)                  | https://hermanos-jota-api-v3mx.onrender.com/api/health          |
-| Repositorio (GitHub)          | https://github.com/JoacoJust/muebleria-hermanos-jota-sprint-7-8 |
-| Base de datos (MongoDB Atlas) | https://cloud.mongodb.com/ — clúster `hermanos-jota`            |
+| Entregable        | Enlace                                                      |
+| ----------------- | ----------------------------------------------------------- |
+| Frontend (Vercel) | https://muebleria-hermanos-jota-sprint-7-8-gamma.vercel.app |
+| API (Render)      | https://hermanos-jota-api-v3mx.onrender.com/api/health      |
 
 ## Equipo de Desarrollo
 
