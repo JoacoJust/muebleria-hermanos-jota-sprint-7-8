@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CartView } from "../components/cart/CartView";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import { apiRequest } from "../services/api";
 
 export function CartPage() {
-  const { items, subtotal, shipping, total, updateQuantity, removeFromCart, clearCart } =
-    useOutletContext();
+  const { items, subtotal, shipping, total, updateQuantity, removeFromCart, clearCart } = useCart();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sending, setSending] = useState(false);

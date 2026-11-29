@@ -1,5 +1,5 @@
-import { act, renderHook } from "@testing-library/react";
-import { useCart, CART_STORAGE_KEY } from "./useCart";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { CART_STORAGE_KEY, CartProvider, useCart } from "./CartContext";
 import { SHIPPING_COST } from "../utils/format";
 
 function producto(overrides = {}) {
@@ -15,13 +15,13 @@ function producto(overrides = {}) {
   };
 }
 
-describe("useCart", () => {
+describe("CartContext", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
   test("agrega y suma cantidad sin superar stock", () => {
-    const { result } = renderHook(() => useCart());
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     act(() => {
       result.current.addToCart(producto(), 1);
     });
@@ -33,7 +33,7 @@ describe("useCart", () => {
   });
 
   test("quita un ítem", () => {
-    const { result } = renderHook(() => useCart());
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     act(() => {
       result.current.addToCart(producto());
     });
@@ -44,11 +44,9 @@ describe("useCart", () => {
   });
 
   test("envío de $5000 con subtotal 50000 y gratis con 50001", () => {
-    const { result } = renderHook(() => useCart());
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     act(() => {
-      result.current.addToCart({
-        ...producto({ id: 2, precioFinal: 50000, cantidad: 2 }),
-      });
+      result.current.addToCart(producto({ id: 2, precioFinal: 50000, cantidad: 2 }));
     });
     expect(result.current.subtotal).toBe(50000);
     expect(result.current.shipping).toBe(SHIPPING_COST);
@@ -69,7 +67,7 @@ describe("useCart", () => {
   });
 
   test("persiste y recupera; JSON corrupto arranca vacío", () => {
-    const { result, unmount } = renderHook(() => useCart());
+    const { result, unmount } = renderHook(() => useCart(), { wrapper: CartProvider });
     act(() => {
       result.current.addToCart(producto());
     });
@@ -78,15 +76,37 @@ describe("useCart", () => {
     unmount();
 
     window.localStorage.setItem(CART_STORAGE_KEY, "{no-es-json");
-    const corrupted = renderHook(() => useCart());
+    const corrupted = renderHook(() => useCart(), { wrapper: CartProvider });
     expect(corrupted.result.current.items).toEqual([]);
   });
 
   test("no agrega producto sin stock", () => {
-    const { result } = renderHook(() => useCart());
+    const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     act(() => {
       result.current.addToCart(producto({ enStock: false, cantidad: 0 }));
     });
     expect(result.current.items).toHaveLength(0);
+  });
+
+  test("comparte el mismo estado entre consumidores del provider", () => {
+    function Agregar() {
+      const { addToCart } = useCart();
+      return <button onClick={() => addToCart(producto())}>Agregar</button>;
+    }
+
+    function Contador() {
+      const { itemCount } = useCart();
+      return <span>Contador: {itemCount}</span>;
+    }
+
+    render(
+      <CartProvider>
+        <Agregar />
+        <Contador />
+      </CartProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /agregar/i }));
+    expect(screen.getByText(/contador: 1/i)).toBeInTheDocument();
   });
 });

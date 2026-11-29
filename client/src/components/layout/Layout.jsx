@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 
-export function Layout({ cart }) {
+export function Layout() {
   return (
     <div className="min-h-screen bg-brand-alabastro text-brand-texto">
       <a
@@ -11,9 +11,9 @@ export function Layout({ cart }) {
       >
         Saltar al contenido
       </a>
-      <Navbar itemCount={cart.itemCount} />
+      <Navbar />
       <main id="contenido" className="mx-auto max-w-7xl px-4 py-10">
-        <Outlet context={cart} />
+        <Outlet />
       </main>
       <Footer />
     </div>

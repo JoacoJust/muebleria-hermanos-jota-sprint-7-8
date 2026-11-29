@@ -3,7 +3,7 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-33251F)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A0522D.svg)](LICENSE)
 
-Plataforma de e-commerce para muebles artesanales de fabricación argentina. El catálogo y carrito del Sprint 3-4 se amplían con cuentas de usuario y pedidos asociados, manteniendo las rutas y el contrato existente.
+Plataforma de e-commerce para muebles artesanales de fabricación argentina. El catálogo y el carrito (gestionado con Context API) se amplían con cuentas de usuario y pedidos asociados, manteniendo las rutas y el contrato existente.
 
 ## Visión General
 
@@ -17,6 +17,15 @@ Mueblería Hermanos Jota es una tienda online que ofrece:
 - **Pedidos protegidos** con precios y totales recalculados por el backend
 
 La aplicación consta de dos servicios independientes que se comunican a través de una API REST.
+
+## Entregables
+
+| Entregable                    | Enlace                                                          |
+| ----------------------------- | --------------------------------------------------------------- |
+| Frontend (Vercel)             | https://muebleria-hermanos-jota-sprint-7-8-gamma.vercel.app     |
+| API (Render)                  | https://hermanos-jota-api-v3mx.onrender.com/api/health          |
+| Repositorio (GitHub)          | https://github.com/JoacoJust/muebleria-hermanos-jota-sprint-7-8 |
+| Base de datos (MongoDB Atlas) | https://cloud.mongodb.com/ — clúster `hermanos-jota`            |
 
 ## Equipo de Desarrollo
 
@@ -66,6 +75,7 @@ La aplicación consta de dos servicios independientes que se comunican a través
 │   ├── src/
 │   │   ├── components/     Componentes UI
 │   │   ├── pages/          Páginas de la aplicación
+│   │   ├── context/        AuthContext y CartContext (Context API)
 │   │   ├── hooks/          Custom hooks
 │   │   └── utils/          Utilidades
 │   └── public/             Assets estáticos
@@ -86,6 +96,16 @@ La aplicación consta de dos servicios independientes que se comunican a través
 5. El backend responde usando el contrato `{ success, data }`; los errores mantienen `{ success: false, message, status }`.
 6. Las imágenes del catálogo siguen sirviéndose desde el backend (`GET /images/<archivo>`).
 
+### Endpoints de autenticación y pedidos
+
+| Método | Ruta                 | Descripción                         | Requiere JWT |
+| ------ | -------------------- | ----------------------------------- | ------------ |
+| `POST` | `/api/auth/register` | Crea un usuario                     | No           |
+| `POST` | `/api/auth/login`    | Devuelve el token JWT               | No           |
+| `GET`  | `/api/auth/me`       | Restaura el usuario de la sesión    | Sí           |
+| `POST` | `/api/orders`        | Crea un pedido recalculando precios | Sí           |
+| `GET`  | `/api/orders/mine`   | Lista los pedidos del usuario       | Sí           |
+
 ## Decisiones de Diseño
 
 - **Monorepo con workspaces de npm**: `backend/` y `client/` conviven en un mismo repositorio, comparten herramientas de calidad (ESLint, Prettier, Husky) y se levantan juntos con un solo comando (`npm run dev`).
@@ -93,7 +113,7 @@ La aplicación consta de dos servicios independientes que se comunican a través
 - **Formato de respuesta uniforme**: todas las respuestas usan `{ success, data }` (los listados suman `count`) y los errores `{ success: false, message, status }`, para que el cliente maneje cualquier respuesta de la misma manera.
 - **Precio final calculado en el servidor**: el campo `precioFinal` se deriva en el backend para que el cliente no repita la lógica de descuentos.
 - **Validación del `:id`**: un id inválido (`abc`, `-1`, `0`, `1.5`) responde 400 y un id inexistente responde 404, para distinguir un pedido mal formado de un producto que no existe.
-- **Estado del carrito en `App.js`**: el carrito se maneja con el hook `useCart`, llamado desde `App.js`. El contador del Navbar recibe el dato por props y el resto de las páginas lo reciben a través de `Outlet context` desde `Layout`, sin usar Context API.
+- **Carrito con Context API**: `CartProvider` se monta en `index.js` y publica el carrito para toda la app. Navbar, Home, Catálogo, Detalle y Carrito consumen `useCart()` directamente, sin pasar props ni usar `Outlet context`.
 - **React Router**: se usa para navegar entre inicio, catálogo, detalle, carrito y contacto con URLs propias. Dentro de cada vista se usa renderizado condicional para mostrar carga, error, "no existe" o el contenido.
 - **Hooks personalizados para datos**: `useProducts` y `useProduct` encapsulan el `fetch`, cancelan la petición con `AbortController` al desmontar y ofrecen un botón de reintento ante errores.
 - **Formulario de contacto controlado**: cada campo se maneja con `useState` y la validación está separada en `utils/validateContact.js`. El envío se simula hasta que exista `POST /api/contacto`.
@@ -108,8 +128,8 @@ La aplicación consta de dos servicios independientes que se comunican a través
 
 ### Gestión de Estado
 
-- El carrito se gestiona en `App.js` mediante el hook `useCart`
-- Las props se distribuyen a través de `Outlet context` en `Layout`
+- `CartProvider` envuelve la aplicación desde `index.js` y expone el carrito con `useCart()`
+- Los componentes consumen el contexto directamente, sin `Outlet context` ni cadenas de props
 - Persistencia en `localStorage` con manejo de errores
 
 ### Validación de Formularios
@@ -278,16 +298,19 @@ Render gratuito puede suspender servicios inactivos; la primera solicitud al vol
 
 ## Estado del Proyecto
 
-✅ **Proyecto completo y funcional** — Sprint 3-4 entregado.
+✅ **Proyecto completo y funcional** — Sprint 7 y 8 entregado.
 
 Todos los requisitos implementados y verificados:
 
-- ✅ API REST completa con tests (16/16 pasan)
-- ✅ Frontend React con tests (29/29 pasan) y build exitoso
-- ✅ Carrito de compras funcional con persistencia
+- ✅ API REST con tests (21/21 pasan)
+- ✅ Frontend React con tests (32/32 pasan) y build exitoso
+- ✅ Carrito con Context API y persistencia en `localStorage`
+- ✅ Registro, login, sesión JWT y rutas protegidas
+- ✅ Pedidos con precios recalculados en el servidor
 - ✅ Formulario de contacto con validación
 - ✅ Documentación completa (API, auditoría, uso de IA)
 - ✅ CI/CD con GitHub Actions
+- ✅ Despliegue de API en Render y SPA en Vercel
 - ✅ Código limpio con Conventional Commits
 
 ## Licencia

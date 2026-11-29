@@ -1,11 +1,12 @@
-import { useParams, useOutletContext } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { ProductDetail } from "../components/product/ProductDetail";
+import { useCart } from "../context/CartContext";
 import { useProduct } from "../hooks/useProduct";
 
 export function ProductPage() {
   const { id } = useParams();
   const { producto, loading, error, notFound, reintentar } = useProduct(id);
-  const { addToCart } = useOutletContext();
+  const { addToCart } = useCart();
 
   return (
     <ProductDetail

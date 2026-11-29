@@ -30,7 +30,7 @@ Buscado: `var`, `==`, `.then(`, keys por índice, `innerHTML`, `dangerouslySetIn
 
 ## Cambios en cierre de Sprint 3-4
 
-- **Carrito**: Migrado de Context API a estado en `App.js` con props usando `Outlet context`.
+- **Carrito (Sprint 7 y 8)**: migrado de estado en `App.js` con props a `CartContext`/`CartProvider` (Context API). Navbar y páginas consumen `useCart()` sin `Outlet context`.
 - **ContactForm**: Reescrito con `useState` controlado, eliminando `react-hook-form` y `zod`. Validación movida a `utils/validateContact.js`.
 - **ProductDetail**: Agregado comentario de una línea indicando el renderizado condicional.
 - **Legacy**: Eliminada carpeta `legacy/` con el sitio estático de Sprints 1-2.

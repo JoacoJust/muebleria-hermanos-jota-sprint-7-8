@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { useCart } from "./hooks/useCart";
 import { Layout } from "./components/layout/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AdminRoute } from "./components/AdminRoute";
@@ -21,13 +20,12 @@ import { AdminUsuariosPage } from "./pages/admin/AdminUsuariosPage";
 import { AdminVentasPage } from "./pages/admin/AdminVentasPage";
 
 function AppContent() {
-  const cart = useCart();
   const { loading } = useAuth();
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
-        <Route element={<Layout cart={cart} />}>
+        <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/productos" element={<Catalog />} />
           <Route path="/producto/:id" element={<ProductPage />} />

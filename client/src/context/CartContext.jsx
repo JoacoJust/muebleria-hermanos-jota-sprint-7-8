@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { getShipping } from "../utils/format";
 
 export const CART_STORAGE_KEY = "hermanosJotaCart";
+
+const CartContext = createContext(null);
 
 function isValidCartItem(item) {
   return (
@@ -39,7 +41,7 @@ function persistCart(items) {
   }
 }
 
-export function useCart() {
+export function CartProvider({ children }) {
   const [items, setItems] = useState(() => loadCart());
 
   const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.cantidad, 0), [items]);
@@ -117,15 +119,29 @@ export function useCart() {
     setItems([]);
   }
 
-  return {
-    items,
-    itemCount,
-    subtotal,
-    shipping,
-    total,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-  };
+  return (
+    <CartContext.Provider
+      value={{
+        items,
+        itemCount,
+        subtotal,
+        shipping,
+        total,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const value = useContext(CartContext);
+  if (!value) {
+    throw new Error("useCart debe usarse dentro de CartProvider");
+  }
+  return value;
 }

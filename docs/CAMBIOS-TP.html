@@ -265,7 +265,9 @@
         <strong>En ContactForm:</strong> Guarda los valores del formulario (nombre, email, mensaje)
       </li>
       <li><strong>En ProductList:</strong> Guarda los filtros (búsqueda, categoría, precio)</li>
-      <li><strong>En App.js:</strong> Guarda el estado del carrito</li>
+      <li>
+        <strong>En CartContext:</strong> Guarda el estado del carrito y lo publica con CartProvider
+      </li>
     </ul>
 
     <h3>Carrito de Compras</h3>
@@ -273,18 +275,17 @@
       <div class="before">
         <h4>❌ Antes</h4>
         <ul>
-          <li>Usaba Context API</li>
-          <li>Proveedor global en toda la app</li>
-          <li>Más complejo de entender</li>
+          <li>Estado en App.js</li>
+          <li>Pasado como props a través de Layout</li>
+          <li>Usaba Outlet context de React Router</li>
         </ul>
       </div>
       <div class="after">
         <h4>✅ Ahora</h4>
         <ul>
-          <li>Estado en App.js</li>
-          <li>Pasado como props a través de Layout</li>
-          <li>Usa Outlet context de React Router</li>
-          <li>Más simple y explícito</li>
+          <li>CartProvider global en toda la app</li>
+          <li>useCart() disponible en cualquier componente</li>
+          <li>Sin cadenas de props ni Outlet context</li>
         </ul>
       </div>
     </div>
@@ -503,8 +504,8 @@
       </tr>
       <tr>
         <td>Carrito</td>
-        <td>Context API</td>
         <td>Estado en App.js con props</td>
+        <td>CartContext con Context API</td>
       </tr>
       <tr>
         <td>Formulario</td>

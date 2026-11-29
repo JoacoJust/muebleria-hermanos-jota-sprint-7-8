@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 
 const links = [
   { to: "/", label: "Inicio" },
@@ -9,9 +10,10 @@ const links = [
   { to: "/contacto", label: "Contacto" },
 ];
 
-export function Navbar({ itemCount }) {
+export function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, loading, logout } = useAuth();
+  const { itemCount } = useCart();
   const navigate = useNavigate();
 
   function handleLogout() {

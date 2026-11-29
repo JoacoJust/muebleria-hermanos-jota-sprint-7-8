@@ -1,10 +1,10 @@
-import { useOutletContext } from "react-router-dom";
 import { ProductList } from "../components/catalog/ProductList";
+import { useCart } from "../context/CartContext";
 import { useProducts } from "../hooks/useProducts";
 
 export function Catalog() {
   const { productos, loading, error, reintentar } = useProducts();
-  const { addToCart } = useOutletContext();
+  const { addToCart } = useCart();
 
   return (
     <section>
