@@ -302,11 +302,12 @@ Render gratuito puede suspender servicios inactivos; la primera solicitud al vol
 
 Todos los requisitos implementados y verificados:
 
-- ✅ API REST con tests (21/21 pasan)
-- ✅ Frontend React con tests (32/32 pasan) y build exitoso
+- ✅ API REST con tests (103/103 pasan)
+- ✅ Frontend React con tests (49/49 pasan) y build exitoso
 - ✅ Carrito con Context API y persistencia en `localStorage`
 - ✅ Registro, login, sesión JWT y rutas protegidas
-- ✅ Pedidos con precios recalculados en el servidor
+- ✅ Pedidos con precios recalculados en el servidor y descuento automático de stock
+- ✅ Panel de administración con CRUD de productos y gestión de ventas
 - ✅ Formulario de contacto con validación
 - ✅ Documentación completa (API, auditoría, uso de IA)
 - ✅ CI/CD con GitHub Actions
