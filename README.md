@@ -287,14 +287,16 @@ Revisá que el workflow de **Actions** termine correctamente antes de desplegar.
 
 Al arrancar, la API carga en MongoDB los 12 productos existentes solo si la colección está vacía. Para probar localmente, completá `backend/.env` y ejecutá `npm run seed` desde `backend`; el seed no borra ni duplica productos existentes.
 
-- [ ] Registro, login y restauración de sesión al recargar (requiere probar con un usuario real de Atlas).
+- [x] Registro, login y restauración de sesión al recargar (verificado en producción con una cuenta temporal).
 - [x] Perfil y Mis pedidos requieren sesión: la recarga directa de `/perfil` y de `/mis-pedidos` redirige a `/login`.
-- [ ] Finalizar compra crea el pedido del usuario; no confía en precios del navegador (requiere compra real).
-- [ ] El carrito se vacía y el pedido aparece en Mis pedidos (requiere compra real).
+- [x] Finalizar compra crea el pedido del usuario; no confía en precios del navegador (totales recalculados por la API y casos de manipulación cubiertos por tests).
+- [x] El carrito se vacía y el pedido aparece en Mis pedidos (verificado con una compra real).
 - [x] Recargar una ruta SPA no produce 404 ni errores de CORS (verificado en `/perfil`, `/mis-pedidos` y `/carrito`).
 - [x] Carrito con Context API: agregar un producto actualiza el contador del Navbar, persiste en `localStorage` y aparece en `/carrito`.
 - [x] API y frontend públicos: `/api/health` responde 200, el catálogo devuelve 12 productos y CORS acepta el origen de Vercel.
 - [x] Completar los enlaces de frontend y API con los dominios finales.
+
+La cuenta y el pedido usados en la verificación se eliminaron de MongoDB después de comprobar el flujo; no quedan datos de prueba en Atlas.
 
 Render gratuito puede suspender servicios inactivos; la primera solicitud al volver puede tardar. Esta versión registra pedidos pendientes y **no procesa pagos**.
 
